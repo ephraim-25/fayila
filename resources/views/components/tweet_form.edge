@@ -1,0 +1,132 @@
+<div class="bg-white p-4 rounded-lg shadow-sm mb-6 border border-gray-100">
+  <form action="{{ route('tweets.store') }}" method="POST" id="tweetForm">
+    {{ csrfField() }}
+    
+    <div class="mb-3">
+      <textarea 
+        name="content" 
+        id="tweetContent"
+        rows="3" 
+        class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 p-3" 
+        placeholder="Quoi de neuf ? Grok est là si besoin..."
+        maxlength="280"
+        required
+      ></textarea>
+    </div>
+
+    <!-- Hidden prompt input for AI generator -->
+    <div id="aiPromptContainer" class="hidden mb-3">
+      <input 
+        type="text" 
+        id="aiPromptInput" 
+        class="w-full text-sm border-purple-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 p-2 bg-purple-50" 
+        placeholder="Décrivez votre idée de tweet à Grok (ex: annonce un nouveau projet)..."
+      />
+      <div class="flex justify-end mt-2">
+        <button type="button" id="btnConfirmGenerate" class="text-xs bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 rounded-md font-medium transition">
+          Générer avec Grok ✨
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between border-t border-gray-100 pt-3">
+      <div class="flex space-x-2">
+        <button type="button" id="btnShowAiPrompt" class="text-purple-600 hover:bg-purple-50 px-3 py-1.5 rounded-full text-sm font-semibold transition flex items-center">
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          Grok Tweet
+        </button>
+        <button type="button" id="btnSuggestHashtags" class="text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-full text-sm font-semibold transition flex items-center">
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path></svg>
+          Hashtags
+        </button>
+      </div>
+
+      <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-full transition">
+        Tweeter
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const btnShowAiPrompt = document.getElementById('btnShowAiPrompt');
+  const aiPromptContainer = document.getElementById('aiPromptContainer');
+  const btnConfirmGenerate = document.getElementById('btnConfirmGenerate');
+  const aiPromptInput = document.getElementById('aiPromptInput');
+  const tweetContent = document.getElementById('tweetContent');
+  const btnSuggestHashtags = document.getElementById('btnSuggestHashtags');
+
+  // Toggle AI prompt input
+  btnShowAiPrompt.addEventListener('click', () => {
+    aiPromptContainer.classList.toggle('hidden');
+    if (!aiPromptContainer.classList.contains('hidden')) {
+      aiPromptInput.focus();
+    }
+  });
+
+  // Call API to generate tweet
+  btnConfirmGenerate.addEventListener('click', async () => {
+    const prompt = aiPromptInput.value.trim();
+    if (!prompt) return;
+    
+    btnConfirmGenerate.textContent = 'Génération...';
+    btnConfirmGenerate.disabled = true;
+
+    try {
+      const res = await fetch('/api/grok/tweet', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document.querySelector('input[name="_csrf"]')?.value || ''
+        },
+        body: JSON.stringify({ prompt })
+      });
+      const data = await res.json();
+      if (data.text) {
+        tweetContent.value = data.text;
+        aiPromptContainer.classList.add('hidden');
+      } else {
+        alert(data.error || 'Erreur lors de la génération.');
+      }
+    } catch (err) {
+      alert('Erreur réseau avec Grok.');
+    } finally {
+      btnConfirmGenerate.textContent = 'Générer avec Grok ✨';
+      btnConfirmGenerate.disabled = false;
+    }
+  });
+
+  // Call API to suggest hashtags
+  btnSuggestHashtags.addEventListener('click', async () => {
+    const content = tweetContent.value.trim();
+    if (!content) {
+      alert('Écrivez d\'abord un tweet !');
+      return;
+    }
+
+    btnSuggestHashtags.textContent = '...';
+    btnSuggestHashtags.disabled = true;
+
+    try {
+      const res = await fetch('/api/grok/hashtags', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document.querySelector('input[name="_csrf"]')?.value || ''
+        },
+        body: JSON.stringify({ content })
+      });
+      const data = await res.json();
+      if (data.hashtags) {
+        tweetContent.value = `${content}\n\n${data.hashtags}`;
+      }
+    } catch (err) {
+      alert('Erreur réseau avec Grok.');
+    } finally {
+      btnSuggestHashtags.innerHTML = `<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path></svg> Hashtags`;
+      btnSuggestHashtags.disabled = false;
+    }
+  });
+});
+</script>

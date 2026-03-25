@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" class="bg-gray-50">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hashtag #{{ hashtag }} - Adonis Twitter</title>
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="text-gray-900 font-sans antialiased min-h-screen pb-12">
+  <main class="max-w-2xl mx-auto pt-8 px-4">
+    <div class="mb-6 flex space-x-4 items-center">
+      <a href="{{ route('home') }}" class="text-blue-500 hover:bg-blue-50 px-3 py-1.5 rounded-full transition inline-flex items-center">
+        🏠 Accueil
+      </a>
+    </div>
+
+    <div class="mb-8 p-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl text-white shadow-md">
+      <h1 class="text-3xl font-extrabold">#{{ hashtag }}</h1>
+      <p class="mt-2 text-blue-100 font-medium">Découvrez tous les tweets récents portant ce hashtag.</p>
+    </div>
+
+    <div class="space-y-4">
+      @if(tweets.length === 0)
+        <div class="text-center py-12 text-gray-500 border rounded-xl bg-white shadow-sm">
+          <p class="text-lg">Aucun tweet trouvé pour ce hashtag.</p>
+          <p class="text-sm mt-1">Soyez le premier à l'utiliser !</p>
+        </div>
+      @end
+
+      @each(tweet in tweets)
+        @include('components/tweet_card')
+      @end
+    </div>
+
+    <div class="mt-8 flex justify-center space-x-2">
+      {{-- Simple Pagination Mock --}}
+      @if(tweets.currentPage > 1)
+        <a href="?page={{ tweets.currentPage - 1 }}" class="px-4 py-2 bg-white border rounded hover:bg-gray-50 text-blue-600 font-medium transition">Précédent</a>
+      @endif
+      @if(tweets.hasMorePages)
+        <a href="?page={{ tweets.currentPage + 1 }}" class="px-4 py-2 bg-white border rounded hover:bg-gray-50 text-blue-600 font-medium transition">Suivant</a>
+      @endif
+    </div>
+  </main>
+</body>
+</html>

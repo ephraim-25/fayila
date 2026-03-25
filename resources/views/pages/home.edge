@@ -1,0 +1,87 @@
+@layout('layouts/main')
+
+@section('body')
+  <!-- HEADER -->
+  <div style="position: sticky; top: 0; background-color: rgba(0,0,0,0.65); backdrop-filter: blur(12px); border-bottom: 1px solid var(--x-border); z-index: 10;">
+    <h1 style="font-size: 20px; font-weight: 700; padding: 16px;">Accueil</h1>
+    <div style="display: flex; width: 100%; border-bottom: 1px solid var(--x-border);">
+      <div style="flex: 1; text-align: center; padding: 16px; font-weight: 700; border-bottom: 4px solid var(--x-blue); cursor: pointer;">Pour vous</div>
+      <div style="flex: 1; text-align: center; padding: 16px; color: #71767b; font-weight: 500; cursor: pointer;">Abonnements</div>
+    </div>
+  </div>
+
+  <!-- TWEET BOX -->
+  <div style="padding: 16px; border-bottom: 1px solid var(--x-border); display: flex; gap: 12px;">
+    <div>
+      <div style="width: 48px; height: 48px; border-radius: 50%; background-color: var(--x-border);">
+        @if(auth && auth.user && auth.user.avatarUrl)
+          <img src="{{ auth.user.avatarUrl }}" style="width: 100%; height: 100%; border-radius: 50%;">
+        @endif
+      </div>
+    </div>
+    <div style="flex: 1;">
+      <form action="/tweets" method="POST">
+        {{ csrfField() }}
+        <textarea name="content" placeholder="Quoi de neuf ?!" style="width: 100%; background: none; border: none; font-size: 20px; color: var(--x-text); outline: none; margin-top: 12px; resize: none; min-height: 52px; font-family: inherit;"></textarea>
+        
+        <div style="border-top: 1px solid var(--x-border); margin-top: 12px; padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; gap: 16px; color: var(--x-blue);">
+            <!-- Bouton Grok -->
+            <button type="button" style="background: none; border: none; color: var(--x-blue); cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 700;" onclick="generateGrok(this)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21.928 11.607c-.202-.488-.635-.605-.928-.633V8c0-1.103-.897-2-2-2h-6V4.61c.305-.274.5-.668.5-1.11a1.5 1.5 0 0 0-3 0c0 .442.195.836.5 1.11V6H5c-1.103 0-2 .897-2 2v2.997l-.082.006A1 1 0 0 0 1.99 12a1 1 0 0 0 .928.996L3 13v5c0 1.103.897 2 2 2h14c1.103 0 2-.897 2-2v-5l.082-.006A1 1 0 0 0 22.01 12a1 1 0 0 0-.082-.393zM13 16a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg>
+              Générer avec Grok
+            </button>
+          </div>
+          <button type="submit" style="background-color: var(--x-blue); color: white; border: none; border-radius: 9999px; padding: 8px 16px; font-weight: 700; font-size: 15px; cursor: pointer;">Poster</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FEED -->
+  <div>
+    @if(tweets && tweets.length > 0)
+      @each(tweet in tweets)
+        @!component('components/tweet', { tweet: tweet })
+      @endeach
+    @else
+      <div style="padding: 32px; text-align: center; color: #71767b; font-size: 15px;">
+        Aucun tweet disponible. Commencez par poster ou lancez le seeder !
+      </div>
+    @endif
+  </div>
+
+  <script>
+    async function generateGrok(btn) {
+      const form = btn.closest('form');
+      const textarea = form.querySelector('textarea');
+      // On prend ce qui a été tapé ou on demande qqch de générique
+      const prompt = textarea.value.trim() || 'Fais moi un tweet drôle sur AdonisJS';
+      
+      const originalText = btn.innerHTML;
+      btn.innerHTML = 'Génération en cours...';
+      btn.style.opacity = '0.5';
+      btn.disabled = true;
+      
+      try {
+        const res = await fetch('/api/grok/tweet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        });
+        
+        const data = await res.json();
+        
+        if (data && data.text) {
+          textarea.value = data.text;
+        }
+      } catch (e) {
+        alert('Erreur: Grok est indisponible pour le moment.');
+      } finally {
+        btn.innerHTML = originalText;
+        btn.style.opacity = '1';
+        btn.disabled = false;
+      }
+    }
+  </script>
+@end

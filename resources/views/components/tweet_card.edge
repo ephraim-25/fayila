@@ -1,0 +1,53 @@
+{{-- 
+  Component: tweet_card
+  Props:
+  - tweet: The Tweet model instance to display
+--}}
+<div class="bg-white border rounded-lg p-4 mb-4 shadow-sm">
+  <div class="flex items-center mb-2">
+    @if(tweet.user.avatarUrl)
+      <img src="{{ tweet.user.avatarUrl }}" alt="Avatar" class="w-10 h-10 rounded-full mr-3">
+    @else
+      <div class="w-10 h-10 rounded-full bg-gray-300 mr-3 flex items-center justify-center font-bold text-gray-600">
+        {{ tweet.user.initials }}
+      </div>
+    @end
+    <div>
+      <div class="font-bold text-gray-900">{{ tweet.user.fullName || tweet.user.username || tweet.user.email }}</div>
+      <div class="text-xs text-gray-500">{{ tweet.createdAt.toFormat('dd MMM yyyy, HH:mm') }}</div>
+    </div>
+  </div>
+
+  <div class="text-gray-800 mb-3 whitespace-pre-wrap">
+    {{ tweet.content }}
+  </div>
+
+  @if(tweet.imageUrl)
+    <div class="mb-3">
+      <img src="{{ tweet.imageUrl }}" alt="Media" class="rounded-lg max-h-96 object-cover">
+    </div>
+  @end
+
+  <div class="flex items-center text-sm text-gray-500 space-x-6 border-t pt-3 mt-2">
+    {{-- Reply Button --}}
+    <a href="{{ route('tweets.show', { id: tweet.id }) }}" class="flex items-center hover:text-blue-500 transition">
+      <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+      {{ tweet.$extras.replies_count ?? 0 }}
+    </a>
+
+    {{-- Retweet Button (Mock visual for now, as retweets use the same parent_id relationship) --}}
+    <button type="button" class="flex items-center hover:text-green-500 transition cursor-pointer">
+      <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+      0
+    </button>
+
+    {{-- Like Button --}}
+    <form action="{{ route('tweets.likes.toggle', { id: tweet.id }) }}" method="POST" class="inline">
+      {{ csrfField() }}
+      <button type="submit" class="flex items-center hover:text-red-500 transition">
+        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+        {{ tweet.$extras.likedBy_count ?? 0 }}
+      </button>
+    </form>
+  </div>
+</div>

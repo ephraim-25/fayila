@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S'inscrire - Fayila</title>
+  <style>
+    :root {
+      --x-black: #000000;
+      --x-text: #e7e9ea;
+      --x-border: #2f3336;
+      --x-blue: #1d9bf0;
+      --x-error: #f4212e;
+    }
+    body {
+      background-color: var(--x-black);
+      color: var(--x-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .auth-container {
+      width: 100%;
+      max-width: 600px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+    }
+    .logo {
+      fill: var(--x-text);
+      width: 45px;
+      height: 45px;
+      margin-bottom: 32px;
+    }
+    h1 {
+      font-size: 31px;
+      font-weight: 800;
+      margin-bottom: 32px;
+    }
+    .form-group {
+      margin-bottom: 24px;
+      position: relative;
+    }
+    .form-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--x-border);
+      border-radius: 4px;
+      padding: 24px 8px 8px;
+      color: var(--x-text);
+      font-size: 17px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus, .form-input:not(:placeholder-shown) {
+      border-color: var(--x-blue);
+    }
+    .form-input.is-invalid {
+      border-color: var(--x-error);
+    }
+    .form-label {
+      position: absolute;
+      left: 10px;
+      top: 16px;
+      color: #71767b;
+      font-size: 17px;
+      transition: 0.2s;
+      pointer-events: none;
+    }
+    .form-input:focus + .form-label,
+    .form-input:not(:placeholder-shown) + .form-label {
+      top: 6px;
+      font-size: 13px;
+      color: var(--x-blue);
+    }
+    .form-input.is-invalid:focus + .form-label,
+    .form-input.is-invalid:not(:placeholder-shown) + .form-label {
+      color: var(--x-error);
+    }
+    .btn-submit {
+      width: 100%;
+      background-color: var(--x-text);
+      color: var(--x-black);
+      border: none;
+      border-radius: 9999px;
+      padding: 16px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+      margin-bottom: 24px;
+      transition: opacity 0.2s;
+    }
+    .btn-submit:hover {
+      opacity: 0.9;
+    }
+    .error-msg {
+      color: var(--x-error);
+      font-size: 13px;
+      margin-top: 4px;
+      margin-left: 8px;
+    }
+    .global-error {
+      background-color: rgba(244, 33, 46, 0.1);
+      color: var(--x-error);
+      padding: 12px;
+      border-radius: 4px;
+      margin-bottom: 24px;
+      font-size: 15px;
+      text-align: center;
+      border: 1px solid var(--x-error);
+    }
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 15px;
+    }
+    .links a {
+      color: var(--x-blue);
+      text-decoration: none;
+    }
+    .links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 22.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></g></svg>
+    
+    <h1>Créer votre compte</h1>
+
+    @if(flashMessages.has('error'))
+      <div class="global-error">
+        {{ flashMessages.get('error') }}
+      </div>
+    @endif
+
+    <form action="/register" method="POST">
+      {{ csrfField() }}
+      
+      <div class="form-group">
+        <input type="text" name="fullName" id="fullName" class="form-input {{ flashMessages.has('errors.fullName') ? 'is-invalid' : '' }}" placeholder=" " value="{{ old('fullName') || '' }}">
+        <label for="fullName" class="form-label">Nom complet</label>
+        @inputError('fullName')
+          <div class="error-msg">{{ $messages.join(', ') }}</div>
+        @end
+      </div>
+
+      <div class="form-group">
+        <input type="text" name="username" id="username" class="form-input {{ flashMessages.has('errors.username') ? 'is-invalid' : '' }}" placeholder=" " value="{{ old('username') || '' }}" required>
+        <label for="username" class="form-label">Nom d'utilisateur</label>
+        @inputError('username')
+          <div class="error-msg">{{ $messages.join(', ') }}</div>
+        @end
+      </div>
+
+      <div class="form-group">
+        <input type="email" name="email" id="email" class="form-input {{ flashMessages.has('errors.email') ? 'is-invalid' : '' }}" placeholder=" " value="{{ old('email') || '' }}" required>
+        <label for="email" class="form-label">Adresse email</label>
+        @inputError('email')
+          <div class="error-msg">{{ $messages.join(', ') }}</div>
+        @end
+      </div>
+
+      <div class="form-group">
+        <input type="password" name="password" id="password" class="form-input {{ flashMessages.has('errors.password') ? 'is-invalid' : '' }}" placeholder=" " required>
+        <label for="password" class="form-label">Mot de passe</label>
+        @inputError('password')
+          <div class="error-msg">{{ $messages.join(', ') }}</div>
+        @end
+      </div>
+
+      <button type="submit" class="btn-submit">S'inscrire</button>
+    </form>
+
+    <div class="links">
+      <div>Vous avez déjà un compte ? <a href="/login">Se connecter</a></div>
+    </div>
+  </div>
+</body>
+</html>
